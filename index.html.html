@@ -1,0 +1,3200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Final_Paper🔍</title>
+     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fff0e6 0%, #ffded0 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+        }
+
+        .quiz-app {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* ========== DESKTOP SIDEBAR (hidden on mobile) ========== */
+        .quiz-sidebar {
+            width: 280px;
+            background: #2c1a0e;
+            color: #ffede3;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1rem 1rem;
+            border-bottom: 1px solid #b45f2b;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #ffb347;
+        }
+
+        .sidebar-header p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 0.3rem;
+        }
+
+        .stage-selector {
+            padding: 1rem;
+            background: #3b2416;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #b45f2b;
+        }
+
+        .stage-btn-side {
+            background: #5e3a22;
+            border: none;
+            color: #ffdec2;
+            padding: 0.4rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .stage-btn-side.active-stage {
+            background: #f97316;
+            color: white;
+            box-shadow: 0 2px 8px rgba(249,115,22,0.5);
+        }
+
+        .question-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .nav-question {
+            background: #5e3a22;
+            color: #ffdec2;
+            text-align: center;
+            padding: 0.5rem 0;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .nav-question.answered-correct {
+            background: #2b7a3e;
+            color: white;
+        }
+
+        .nav-question.answered-wrong {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .nav-question.current {
+            border: 2px solid #ffb347;
+            background: #f97316;
+            color: white;
+            font-weight: bold;
+            transform: scale(1.02);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .quiz-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff6ed;
+            min-height: 100vh;
+        }
+
+        .quiz-header {
+            background: #ffefe3;
+            padding: 0.7rem 1.5rem;
+            border-bottom: 2px solid #ffb347;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .title-badge h1 {
+            font-size: 1.1rem;
+            color: #b1420f;
+        }
+
+        .stats-timer {
+            display: flex;
+            gap: 1rem;
+            align-items: baseline;
+        }
+
+        .stats {
+            font-size: 0.85rem;
+            background: #ffd8bf;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            color: #a33f0e;
+            font-weight: 600;
+        }
+
+        .timer-box {
+            background: #f97316;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .question-container {
+            flex: 1;
+            padding: 1.5rem;
+        }
+
+        .q-card {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 1.8rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+            padding: 1.8rem 2rem;
+            border-left: 8px solid #f97316;
+        }
+
+        .q-text {
+            font-size: 1.45rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 1.8rem;
+            color: #2c1a0e;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .opt {
+            background: #fef6ed;
+            border: 1.5px solid #ffcdad;
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .opt:hover {
+            background: #ffe1ca;
+            border-color: #f97316;
+            transform: translateX(4px);
+        }
+
+        .opt-letter {
+            font-weight: 800;
+            min-width: 2.2rem;
+            color: #f97316;
+            font-size: 1.1rem;
+        }
+
+        .opt-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            font-weight: 500;
+        }
+
+        .feedback.correct {
+            background: #e0f7e8;
+            color: #1e6f3f;
+            border-left: 5px solid #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #ffe1de;
+            color: #c7362b;
+            border-left: 5px solid #d32f2f;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.8rem;
+            gap: 12px;
+        }
+
+        .nav-action {
+            background: #f97316;
+            border: none;
+            color: white;
+            padding: 0.7rem 1.8rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            flex: 1;
+            text-align: center;
+        }
+
+        .nav-action.secondary {
+            background: #b8622d;
+        }
+
+        /* ========== MOBILE NAVIGATION PANEL (BELOW MCQ) ========== */
+        .mobile-nav-panel {
+            display: none;
+            background: #2c1a0e;
+            margin: 0 1rem 1.5rem 1rem;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .mobile-nav-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #b45f2b;
+        }
+
+        .mobile-nav-header h3 {
+            color: #ffb347;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .mobile-nav-header p {
+            color: #ffdec2;
+            font-size: 0.7rem;
+        }
+
+        .mobile-stage-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 1rem;
+            justify-content: center;
+        }
+
+        .stage-btn-mobile {
+            background: #5e3a22;
+            border: none;
+            color: #ffdec2;
+            padding: 0.4rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .stage-btn-mobile.active-stage-mobile {
+            background: #f97316;
+            color: white;
+            box-shadow: 0 2px 8px rgba(249,115,22,0.5);
+        }
+
+        .mobile-questions-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding: 0.2rem;
+        }
+
+        .mobile-q-item {
+            background: #5e3a22;
+            color: #ffdec2;
+            text-align: center;
+            padding: 0.6rem 0;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .mobile-q-item.answered-correct-mobile {
+            background: #2b7a3e;
+            color: white;
+        }
+
+        .mobile-q-item.answered-wrong-mobile {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .mobile-q-item.current-mobile {
+            border: 2px solid #ffb347;
+            background: #f97316;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* ========== RESPONSIVE: MOBILE (≤ 780px) ========== */
+        @media (max-width: 780px) {
+            .quiz-sidebar {
+                display: none;  /* desktop sidebar hidden */
+            }
+            .mobile-nav-panel {
+                display: block;  /* show navigator below MCQ */
+            }
+            .quiz-header {
+                padding: 0.5rem 1rem;
+            }
+            .title-badge h1 {
+                font-size: 0.85rem;
+                white-space: normal;
+                line-height: 1.2;
+            }
+            .stats {
+                font-size: 0.7rem;
+                padding: 0.2rem 0.7rem;
+            }
+            .timer-box {
+                font-size: 0.85rem;
+                padding: 0.2rem 0.7rem;
+            }
+            .question-container {
+                padding: 1rem;
+            }
+            .q-card {
+                padding: 1.2rem;
+                border-left-width: 5px;
+            }
+            .q-text {
+                font-size: 1.2rem;
+                margin-bottom: 1.2rem;
+            }
+            .opt {
+                padding: 0.7rem 0.8rem;
+            }
+            .opt-text {
+                font-size: 0.88rem;
+            }
+            .opt-letter {
+                min-width: 1.8rem;
+            }
+            .nav-action {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+            .mobile-questions-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 6px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .mobile-questions-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            .q-text {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .mobile-questions-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    
+/* ===== PREMIUM DASHBOARD UI ===== */
+.quiz-header{
+    background: linear-gradient(135deg,#fff7ed,#ffe7d6);
+    border-bottom: 3px solid #ff8c42;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    backdrop-filter: blur(10px);
+}
+
+.title-badge{
+    background: linear-gradient(135deg,#ff8c42,#ff5e62);
+    padding: 0.8rem 1.4rem;
+    border-radius: 18px;
+    color: white;
+    box-shadow: 0 6px 18px rgba(255,94,98,0.25);
+}
+
+.title-badge h1{
+    color: white !important;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.stats{
+    background: linear-gradient(135deg,#fff0e0,#ffd0a8);
+    border: 1px solid #ffb06b;
+    box-shadow: 0 3px 10px rgba(255,140,66,0.15);
+}
+
+.timer-box{
+    background: linear-gradient(135deg,#ff7b00,#ff3d54);
+    box-shadow: 0 4px 14px rgba(255,61,84,0.35);
+}
+
+.q-card{
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,140,66,0.15);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.nav-action{
+    background: linear-gradient(135deg,#ff7b00,#ff3d54);
+    box-shadow: 0 4px 12px rgba(255,61,84,0.2);
+}
+
+.nav-action.secondary{
+    background: linear-gradient(135deg,#7c4dff,#5e35b1);
+}
+
+.quiz-sidebar{
+    background: linear-gradient(180deg,#2b1408,#4a220e);
+}
+
+.sidebar-header{
+    background: rgba(255,255,255,0.03);
+}
+
+.nav-question:hover,
+.mobile-q-item:hover{
+    transform: scale(1.06);
+    box-shadow: 0 0 12px rgba(255,179,71,0.5);
+}
+
+body{
+    background:
+        radial-gradient(circle at top left,#fff4ea 0%,transparent 25%),
+        radial-gradient(circle at bottom right,#ffd7bf 0%,transparent 25%),
+        linear-gradient(145deg,#fff7f0,#ffe6d4);
+}
+
+</style>
+</head>
+<body>
+
+
+<div class="quiz-app">
+    <div class="quiz-sidebar">
+        <div class="sidebar-header">
+            <h2>🔥 Question Navigator</h2>
+            <p>Stage <span id="sidebarStageNum">1</span> / <span id="totalStagesSpan">8</span> · 50 per stage</p>
+        </div>
+        <div class="stage-selector" id="stageSelector"></div>
+        <div class="question-nav" id="questionNavList"></div>
+    </div>
+    <div class="quiz-main">
+        <div class="quiz-header">
+            <div class="title-badge">
+                <h1>🚀 Exams Preparation Dashboard</h1>
+            </div>
+
+            <div class="stats-timer">
+                <div class="stats">📊 Answered: <span id="globalAnswered">0</span> / <span id="globalTotal">0</span></div>
+                <div class="timer-box" id="timerDisplay">⏱️ 30s</div>
+            </div>
+        </div>
+        <div class="question-container" id="questionContainer"></div>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    //  FULL QUESTION BANK (embedded from PDF, includes ~395 questions)
+    //  We ensure each question has A..E options (pad if missing)
+    // --------------------------------------------------------------
+    const FULL_RAW_TEXT = `1. A study cited in the issues section found that 26 of 27 countries served by Netflix had over what share of films?
+A) 55%
+B) 90%
+C) 30%
+D) 9%
+ANSWER: A
+2. A year after entering Spain, Netflix had become the what in the streaming market?
+A) Only platform available
+B) Largest terrestrial broadcaster
+C) Second most-watched subscription platform
+D) Least-watched free platform
+ANSWER: C
+3. According to the abstract, Netflix added approximately how many subscribers since the 2020 epidemic?
+A) 1.6 million
+B) 60 million
+C) 160 million
+D) 16 million
+ANSWER: D
+4. According to the Netflix Financial Operations Report figure cited, Netflix revenue grew from about $5.504 billion in 2014 to about what amount in 2020?
+A) $24.996 billion
+B) $45.504 billion
+C) $2.4996 billion
+D) $12.496 billion
+ANSWER: A
+5. According to the paper, what is described as a highly effective way to capture attention quickly?
+A) Images and the perfect title
+B) A blank screen
+C) A printed receipt
+D) Long legal disclaimers
+ANSWER: A
+6. After the rights catalogue shrank, Netflix focused more on what strategic response?
+A) Developing original works
+B) Returning solely to DVD rentals
+C) Removing all series content
+D) Ending subscriptions
+ANSWER: A
+7. Approximately how many ratings does the paper say Netflix has collected?
+A) More than 190 million ratings
+B) More than 1.9 million ratings
+C) More than 900 million ratings
+D) More than 19 million ratings
+ANSWER: A
+8. As of 2019, the paper cites annual revenues of about what amount for Netflix?
+A) $12.056 billion
+B) $2.0156 billion
+C) $201.56 billion
+D) $20.156 billion
+ANSWER: D
+9. As of 2019, the paper reports Netflix had over how many subscribers worldwide?
+A) 267 million
+B) 167 million
+C) 16.7 million
+D) 67 million
+ANSWER: B
+10. Before focusing on original content, Netflix is described as being centered on what?
+A) Buying rights
+B) Producing live concerts
+C) Selling hardware devices
+D) Publishing books
+ANSWER: A
+11. Between 2015 and 2016, the paper says the number of films and TV shows online did what?
+A) Rose by 500%
+B) Dropped significantly
+C) Doubled exactly
+D) Stayed perfectly constant
+ANSWER: B
+12. Black Mirror is described as what type of TV series experience?
+A) Silent-film
+B) Live sports
+C) Interactive
+D) Audio-only
+ANSWER: C
+13. During the pandemic shutdown, research cited in the introduction says the average person spent about how long per day on the streaming platform?
+A) Five hours
+B) 11 minutes
+C) One hour and 11 minutes
+D) Two hours and 30 minutes
+ANSWER: C
+14. House of Cards is described as being adapted from what source?
+A) A Japanese anime series
+B) A video game franchise
+C) A Broadway musical
+D) A BBC award-winning TV series
+ANSWER: D
+15. House of Cards premiered on Netflix in which month and year?
+A) February 2003
+B) May 2015
+C) January 2021
+D) February 2013
+ANSWER: D
+16. House of Cards was distributed in China on which platform according to the paper?
+A) BBC iPlayer
+B) Netflix.com directly
+C) YouTube
+D) Sohu
+ANSWER: D
+17. How many countries in the cited study are said to have no national films in their interface?
+A) 27 countries
+B) 19 countries
+C) 1 country
+D) 9 countries
+ANSWER: B
+18. How many Netflix subscribers are reported to have watched all nine episodes of Stranger Things in one sitting within 24 hours?
+A) 36,100
+B) 361,000
+C) 136,000
+D) 3,610,000
+ANSWER: B
+19. In its third season, La casa de papel is said to have been watched by about how many households in the first four weeks?
+A) 44 million households
+B) 4.4 million households
+C) 440 million households
+D) 14 million households
+ANSWER: A
+20. In that cited study, which country is said to have the highest share of national films at 9%?
+A) The UK
+B) Spain
+C) Italy
+D) The US
+ANSWER: A
+21. In the background section, Netflix is said to have been founded in which year?
+A) 2017
+B) 2007
+C) 1987
+D) 1997
+ANSWER: D
+22. In the background section, Netflix is said to now have approximately how many subscribers worldwide?
+A) 322 million
+B) 222 million
+C) 122 million
+D) 22.2 million
+ANSWER: B
+23. In the Black Mirror interactive model described, what happens when a choice needs to be made?
+A) A phone number appears to call
+B) The video automatically ends
+C) A DVD is mailed to the viewer
+D) Options appear at the bottom of the video
+ANSWER: D
+24. In the introduction, Netflix is said to have about how many paying subscribers worldwide (at that time)?
+A) 208 million
+B) 108 million
+C) 408 million
+D) 28 million
+ANSWER: A
+25. In the issues section, Netflix is said to have distributed about how many seasons of TV series in local languages across 17 countries?
+A) 17 seasons
+B) 10 seasons
+C) 100 seasons
+D) 1,000 seasons
+ANSWER: C
+26. In the Italy catalogue example, what share is said to be from Italian productions?
+A) 30%
+B) 5%
+C) 45%
+D) 52%
+ANSWER: B
+27. In the Italy catalogue example, what share is said to be Netflix originals?
+A) 92%
+B) 62%
+C) 3%
+D) 32%
+ANSWER: D
+28. In the Italy catalogue example, what share is said to come from the US?
+A) 25%
+B) 52%
+C) 5%
+D) 32%
+ANSWER: B
+29. In what year did the paper say Netflix began offering video on demand in Spain?
+A) 2020
+B) 2015
+C) 2010
+D) 2005
+ANSWER: B
+30. In which year did Netflix launch a subscription-based streaming and video-on-demand service?
+A) 2021
+B) 2007
+C) 2015
+D) 1999
+ANSWER: B
+31. In which year did Netflix switch from a rental DVD model to a subscription model with a monthly fee for unlimited DVD rentals?
+A) 2009
+B) 1999
+C) 2019
+D) 1997
+ANSWER: B
+32. Instead of focusing on advertisers, Netflix aims to do what according to the paper?
+A) Remove all customer interaction
+B) Limit viewing to office hours
+C) Directly engage viewers and keep them loyal
+D) Increase late fees
+ANSWER: C
+33. Netflix announced expansion of what kind of original programming according to the paper?
+A) Only silent-film programming
+B) Only sports highlights
+C) Non-English original programming
+D) Only radio dramas
+ANSWER: C
+34. Netflix began as what kind of service according to the background section?
+A) A video game console maker
+B) A cable news network
+C) A live sports broadcasting channel
+D) A pay-per-view DVD rental service with a mail-in model
+ANSWER: D
+35. Netflix extracts data from online/social media and user click logs in order to do what?
+A) Eliminate all personalization
+B) Sell data to cinemas
+C) Tailor user groups with a catalogue of their needs
+D) Replace internet delivery with DVDs
+ANSWER: C
+36. Netflix is described in the paper as which type of company/platform?
+A) A terrestrial broadcast network
+B) A video subscription on-demand streaming platform
+C) A cinema chain
+D) A music-only streaming service
+ANSWER: B
+37. Netflix is said to have launched what type of campaigns through social networking platforms?
+A) Telephone cold-calling campaigns
+B) Viral social media campaigns
+C) Door-to-door sampling campaigns
+D) Paper coupon campaigns
+ANSWER: B
+38. Netflix original content is described as content that is exclusively produced, co-produced, or what by Netflix?
+A) Distributed
+B) Banned
+C) Censored
+D) Licensed only to competitors
+ANSWER: A
+39. Since 2007, Netflix is described as building a profitable model based on what?
+A) Paid subscriptions
+B) Government subsidies
+C) Selling individual DVDs only
+D) Advertising-only revenue
+ANSWER: A
+40. The background notes Netflix was competing with which well-known video rental chain?
+A) BLOCKBUSTER
+B) Walmart
+C) Amazon
+D) Hulu
+ANSWER: A
+41. The background section states Netflix added about how many subscribers since the start of the pandemic in 2020?
+A) 26 million
+B) 16 million
+C) 160,000
+D) 6 million
+ANSWER: B
+42. The introduction cites Netflix using Twitter influence to promote which example title in the US?
+A) Women in prison
+B) Marco Polo
+C) The Irishman
+D) Transformers
+ANSWER: A
+43. The paper argues Netflix faces transnational restrictions related to which categories of differences?
+A) Only climate and geography
+B) Only the time zone
+C) Only the alphabet
+D) Cultural, historical, political, and social conditions
+ANSWER: D
+44. The paper defines binge-watching as the desire to quickly watch multiple episodes on what media?
+A) Cinema-only screenings
+B) Vinyl or cassette
+C) Newspaper or radio
+D) DVD or digital
+ANSWER: D
+45. The paper notes Netflix invested about how much in House of Cards production in 2011?
+A) $1 billion
+B) $10 million
+C) $100 million
+D) $1 million
+ANSWER: C
+46. The paper reports the 2014-to-2020 revenue increase as approximately what percentage?
+A) 534.1%
+B) 354.1%
+C) 35.41%
+D) 154.1%
+ANSWER: B
+47. The paper says these ratings were collected from about how many subscribers?
+A) 1.17 million subscribers
+B) 11.7 million subscribers
+C) 71.1 million subscribers
+D) 117 million subscribers
+ANSWER: B
+48. The paper states that the original series Women in Prison became what kind of Netflix series?
+A) A pay-per-view boxing event
+B) A one-time live sports broadcast
+C) The highest-rated original series
+D) The lowest-rated original series
+ANSWER: C
+49. The paper states this 2019 revenue figure was up about what percentage year-on-year?
+A) 72.62%
+B) 2.762%
+C) 17.26%
+D) 27.62%
+ANSWER: D
+50. The paper suggests traditional ways of promoting TV series are not suitable for what kind of promotion?
+A) Newspaper promotion
+B) Radio drama promotion
+C) Streaming video promotion
+D) Theatre promotion
+ANSWER: C
+51. The share of investment in self-produced content is said to rise from 5.1% in 2015 to about what by 2020?
+A) 5.8%
+B) 85.4%
+C) 15.8%
+D) 45.8%
+ANSWER: D
+52. The shrinking catalogue is suggested to be partly due to what?
+A) A shortage of cameras worldwide
+B) A decline in internet speeds
+C) A ban on all TV
+D) Competition for rights with similar companies
+ANSWER: D
+53. Unlike some other companies, Netflix is described as providing what when signing up for projects?
+A) Funding only if advertisers approve
+B) No funding until after release
+C) Government tax credits only
+D) Funding upfront
+ANSWER: D
+54. Until the mid-2000s, the paper notes Netflix had about how many DVDs available?
+A) 7,000
+B) 17,000
+C) 70,000
+D) 700,000
+ANSWER: C
+55. What action does Netflix encourage users to take to improve recommendations?
+A) Call customer service daily
+B) Mail DVDs back faster
+C) Rate films and express opinions
+D) Disable personalization
+ANSWER: C
+56. What effect did the success of House of Cards have according to the paper?
+A) It replaced streaming with DVDs
+B) It accelerated overseas market expansion
+C) It caused Netflix to exit all foreign markets
+ANSWER: B
+57. What is described as the most important promotional task for Netflix?
+A) Avoiding any online presence
+B) Relying only on third-party advertisers
+C) Using only billboard advertising
+D) Connecting with the audience through social media
+ANSWER: D
+58. What percentage of UK adults surveyed cited Netflix as their streaming platform of choice (as stated in the introduction)?
+A) 26%
+B) 46%
+C) 9%
+D) 34%
+ANSWER: B
+59. What primary external event is cited as increasing the importance of home entertainment?
+A) A major sports tournament
+B) The global epidemic/pandemic
+C) A global technology embargo
+D) A global banking crisis
+ANSWER: B
+60. What release tactic does the paper say Netflix uses to try to retain viewers?
+A) Releasing entire seasons
+B) Only releasing trailers
+C) Releasing one episode per year
+D) Only releasing finales
+ANSWER: A
+61. What system is highlighted as enhancing user experience by pushing content based on viewing history?
+A) A manual paper catalog
+B) A lottery system
+C) A recommendation system
+D) A cash-back system
+ANSWER: C
+62. Where does the background section say Netflix was founded?
+A) Florida
+B) New York
+C) Texas
+D) California
+ANSWER: D
+63. Which 2018 policy response is cited as requiring streaming video services to include at least what share of European sources?
+A) 30%
+B) 3%
+C) 70%
+D) 50%
+ANSWER: A
+64. Which conference label appears at the top of the paper?
+A) ICAMM 2023
+B) ICML 2023
+C) SIGGRAPH 2023
+D) CES 2023
+ANSWER: A
+65. Which element is said to be absent in the Black Mirror interactive viewing experience?
+A) Sound
+B) Subtitles
+C) Any video clips
+D) A progress bar
+ANSWER: D
+66. Which factor is cited as enabling Netflix to offer movies online in the mid-2000s?
+A) Higher postage costs and slower internet
+B) A ban on digital video
+C) Increased data speeds and lower broadband prices
+D) A decline in electricity availability
+ANSWER: C
+67. Which famous film franchise is mentioned as an example of content Netflix bought rights to?
+A) James Bond
+B) Harry Potter
+C) Star Wars
+D) Transformers
+ANSWER: D
+68. Which Netflix title is used in the abstract as an example of creating a new interactive model?
+A) Black Mirror
+B) Breaking Bad
+C) The Crown
+D) Friends
+ANSWER: A
+69. Which of the following is identified as a problem area for Netflix in the abstract?
+A) Excessive profits from DVDs
+B) Too many advertisers on the platform
+C) High cost of producing original content
+D) Lack of any subscribers
+ANSWER: C
+70. Which social media platforms are explicitly mentioned as examples used by Netflix for promotion in the introduction?
+A) Pinterest and Tumblr
+B) Twitter and Facebook
+C) TikTok and WeChat
+D) Telegram and Signal
+ANSWER: B
+71. Which Spanish-language title is cited as a Netflix co-produced production that became highly watched?
+A) House of Cards
+B) Stranger Things
+C) Daredevil
+D) La casa de papel
+ANSWER: D
+72. Which two films are cited as helping Netflix win major awards such as Emmys and Oscars?
+A) Marco Polo and The Odd Couple
+B) Roma and The Irishman
+C) Women in prison and Daredevil
+D) Transformers and The Hunger Games
+ANSWER: B
+73. Which two research approaches does the paper say it uses?
+A) A randomized controlled trial and ethnography only
+B) A laboratory experiment and a clinical trial
+C) A patent analysis and a field audit
+D) A documentary survey and a case study approach
+ANSWER: D
+74. Which viewing behavior is described as watching many episodes quickly, and is discussed as becoming worse during the pandemic?
+A) Time-shifting via VHS
+B) Slow viewing
+C) Binge-watching
+D) Channel surfing
+ANSWER: C
+75. Which year is described as a major turning point when Netflix started video on demand and changed its business model?
+A) 1997
+B) 2013
+C) 2020
+D) 2007
+ANSWER: D
+76. Who is the author of the paper?
+A) Kevin Spacey
+B) Reed Hastings
+C) Marc Randolph
+D) Chenying Yuan
+ANSWER: D
+77. Why does the paper argue it is crucial for users to find films quickly on Netflix?
+A) Because Netflix charges per minute watched
+B) Because DVDs expire within a day
+C) Otherwise they may quickly lose the desire to subscribe
+D) Because recommendations are illegal
+ANSWER: C
+78. Strategic management primarily focuses on:
+A. Daily operational activities
+B. Long-term organizational direction and performance
+C. Employee attendance monitoring
+D. Routine accounting procedures
+ANSWER: B
+
+79. Which of the following best defines strategic management?
+A. Managing employee salaries and wages
+B. Formulating and implementing long-term organizational plans
+C. Conducting daily production scheduling
+D. Supervising routine office work
+ANSWER: B
+
+80. The primary purpose of strategic management is to:
+A. Eliminate all organizational risks
+B. Achieve sustainable competitive advantage
+C. Reduce employee involvement
+D. Avoid environmental changes
+ANSWER: B
+
+81. Strategic management helps organizations by:
+A. Ignoring environmental uncertainty
+B. Improving decision-making and resource allocation
+C. Focusing only on short-term objectives
+D. Reducing innovation activities
+ANSWER: B
+
+82. Which management level is mainly responsible for strategic decisions?
+A. Lower-level supervisors
+B. Operational staff
+C. Top management
+D. Clerical employees
+ANSWER: C
+
+83. Strategy can best be described as:
+A. A routine operational procedure
+B. A broad plan for achieving organizational goals
+C. A temporary marketing campaign
+D. A set of accounting principles
+ANSWER: B
+
+84. A good strategy should primarily:
+A. Focus only on internal operations
+B. Provide direction for achieving objectives
+C. Ignore competitors’ actions
+D. Eliminate employee participation
+ANSWER: B
+
+85. Which of the following is NOT a characteristic of strategy?
+A. Long-term orientation
+B. Goal-directed action
+C. Flexibility and adaptability
+D. Complete elimination of uncertainty
+ANSWER: D
+
+86. Henry Mintzberg proposed the concept of:
+A. Five Forces of Competition
+B. 5Ps of Strategy
+C. Balanced Scorecard
+D. SWOT Matrix
+ANSWER: B
+
+87. In Mintzberg’s 5Ps, strategy as a “Plan” refers to:
+A. A competitive trick
+B. A consistent pattern of behavior
+C. A deliberate course of action
+D. Organizational culture
+ANSWER: C
+
+88. Strategy as a “Pattern” means:
+A. Emergent consistency in organizational actions
+B. Formal budgeting system
+C. A long-term vision statement
+D. Market segmentation process
+ANSWER: A
+
+89. Strategy as a “Ploy” refers to:
+A. Employee training system
+B. A maneuver designed to outwit competitors
+C. Routine organizational policy
+D. Financial forecasting method
+ANSWER: B
+
+90. Strategy as a “Position” emphasizes:
+A. Organizational hierarchy
+B. Competitive location in the marketplace
+C. Employee motivation techniques
+D. Production efficiency only
+ANSWER: B
+
+91. Strategy as a “Perspective” focuses on:
+A. Organizational culture and mindset
+B. Pricing methods
+C. Inventory management
+D. Accounting systems
+ANSWER: A
+
+92. Which of the following is an example of corporate strategy?
+A. Employee scheduling
+B. Entering a new industry
+C. Preparing payroll
+D. Designing work shifts
+ANSWER: B
+
+93. Business-level strategy primarily deals with:
+A. How to compete in a particular market
+B. Daily administrative tasks
+C. Employee attendance
+D. Government regulation only
+ANSWER: A
+
+94. Functional strategy focuses on:
+A. Company-wide diversification
+B. Managing specific functional areas effectively
+C. International expansion only
+D. Acquiring competitors
+ANSWER: B
+
+95. Growth strategies are mainly adopted when organizations want to:
+A. Reduce operations
+B. Expand business activities
+C. Avoid innovation
+D. Exit the market
+ANSWER: B
+
+96. Which of the following is an intensive growth strategy?
+A. Retrenchment
+B. Market penetration
+C. Liquidation
+D. Divestiture
+ANSWER: B
+
+97. Market penetration strategy involves:
+A. Selling existing products in existing markets more aggressively
+B. Entering unrelated industries
+C. Reducing market share intentionally
+D. Closing production units
+ANSWER: A
+
+98. Market development strategy focuses on:
+A. Developing new products for current customers
+B. Selling existing products in new markets
+C. Diversifying into unrelated businesses
+D. Reducing production costs
+ANSWER: B
+
+99. Product development strategy refers to:
+A. Selling old products in old markets
+B. Introducing new products in existing markets
+C. Acquiring suppliers
+D. Downsizing business operations
+ANSWER: B
+
+100. Diversification strategy involves:
+A. Entering new markets with new products
+B. Reducing employee training
+C. Eliminating competition completely
+D. Focusing only on one product line
+ANSWER: A
+
+101. Which diversification strategy has the highest level of risk?
+A. Market penetration
+B. Related diversification
+C. Unrelated diversification
+D. Stability strategy
+ANSWER: C
+
+102. Related diversification occurs when:
+A. A firm enters businesses linked to existing operations
+B. A firm closes its divisions
+C. A company reduces market share
+D. An organization avoids innovation
+ANSWER: A
+
+103. Unrelated diversification means:
+A. Expanding into businesses unrelated to current operations
+B. Improving current products only
+C. Increasing sales in existing markets
+D. Reducing organizational activities
+ANSWER: A
+
+104. Forward integration occurs when a company:
+A. Acquires suppliers
+B. Acquires distributors or retailers
+C. Sells off assets
+D. Reduces product lines
+ANSWER: B
+
+105. Backward integration involves:
+A. Gaining control over suppliers
+B. Entering international markets
+C. Acquiring competitors only
+D. Reducing workforce size
+ANSWER: A
+
+106. Horizontal integration refers to:
+A. Acquiring firms at the same stage of production
+B. Acquiring raw material suppliers
+C. Expanding into foreign countries only
+D. Outsourcing all operations
+ANSWER: A
+
+107. Stability strategy is most appropriate when:
+A. The organization is satisfied with current performance
+B. The company faces severe losses
+C. The firm wants rapid diversification
+D. Market demand is declining sharply
+ANSWER: A
+108. Which of the following is a defensive strategy?
+A. Market development
+B. Product development
+C. Retrenchment
+D. Market penetration
+ANSWER: C
+
+109. Retrenchment strategy aims to:
+A. Expand into new markets rapidly
+B. Reduce costs and assets to reverse decline
+C. Increase diversification immediately
+D. Acquire suppliers aggressively
+ANSWER: B
+
+110. Divestiture strategy involves:
+A. Selling a division or part of the organization
+B. Entering new industries
+C. Expanding product lines
+D. Hiring more employees
+ANSWER: A
+
+111. Liquidation strategy means:
+A. Acquiring competitors
+B. Selling all company assets and closing operations
+C. Introducing new products
+D. Expanding internationally
+ANSWER: B
+
+112. Which strategy is considered the last resort for a failing organization?
+A. Stability
+B. Retrenchment
+C. Liquidation
+D. Market penetration
+ANSWER: C
+
+113. Internal assessment mainly focuses on:
+A. External opportunities and threats
+B. Organizational strengths and weaknesses
+C. Political conditions only
+D. Government regulations
+ANSWER: B
+
+114. SWOT analysis includes:
+A. Sales, wages, operations, technology
+B. Strengths, weaknesses, opportunities, threats
+C. Strategy, workforce, objectives, tactics
+D. Systems, workload, output, training
+ANSWER: B
+
+115. Which of the following is considered an internal strength?
+A. Skilled workforce
+B. Economic recession
+C. Political instability
+D. New government regulations
+ANSWER: A
+
+116. A weak financial position is classified as:
+A. An opportunity
+B. A threat
+C. A weakness
+D. A strength
+ANSWER: C
+
+117. External assessment helps organizations identify:
+A. Internal employee conflicts
+B. Opportunities and threats in the environment
+C. Organizational culture only
+D. Company strengths exclusively
+ANSWER: B
+
+118. The external environment includes:
+A. Employees and managers only
+B. Political, economic, social, and technological factors
+C. Organizational culture only
+D. Internal communication systems
+ANSWER: B
+
+119. Which analysis tool is commonly used for external assessment?
+A. IFE Matrix
+B. PEST Analysis
+C. Payroll analysis
+D. Break-even analysis
+ANSWER: B
+
+120. The “P” representing political factors in PEST analysis includes:
+A. Government policies and regulations
+B. Employee training systems
+C. Inventory management
+D. Organizational culture
+ANSWER: A
+
+121. Economic factors affecting organizations include:
+A. Inflation and interest rates
+B. Employee motivation only
+C. Leadership styles
+D. Office layout design
+ANSWER: A
+
+122. Social factors in external assessment include:
+A. Customer lifestyles and demographics
+B. Machinery maintenance
+C. Internal communication systems
+D. Cost accounting procedures
+ANSWER: A
+
+123. Technological factors mainly relate to:
+A. Changes in innovation and technology
+B. Employee attendance records
+C. Government elections only
+D. Office furniture design
+ANSWER: A
+
+124. Which matrix summarizes internal strengths and weaknesses?
+A. CPM Matrix
+B. IFE Matrix
+C. EFE Matrix
+D. BCG Matrix
+ANSWER: B
+
+125. The EFE Matrix is used to evaluate:
+A. Internal resources
+B. Financial performance only
+C. External opportunities and threats
+D. Organizational culture
+ANSWER: C
+
+126. Competitive advantage exists when a company:
+A. Performs better than competitors consistently
+B. Avoids strategic planning
+C. Focuses only on short-term profits
+D. Ignores customer needs
+ANSWER: A
+
+127. Sustainable competitive advantage is easier to achieve when resources are:
+A. Common and easily copied
+B. Rare and difficult to imitate
+C. Short-term in nature
+D. Widely available to competitors
+ANSWER: B
+
+128. Core competencies are:
+A. Unique capabilities providing competitive advantage
+B. Routine administrative procedures
+C. Government regulations
+D. Temporary market trends
+ANSWER: A
+
+129. Which of the following is an example of a core competency?
+A. Weak employee morale
+B. Advanced research and development capability
+C. Rising inflation rate
+D. Political instability
+ANSWER: B
+
+130. Strategic management encourages managers to:
+A. Think long-term and strategically
+B. Focus only on routine tasks
+C. Ignore environmental changes
+D. Avoid innovation activities
+ANSWER: A
+
+131. Strategic management improves organizational performance by:
+A. Eliminating all competition
+B. Aligning resources with objectives
+C. Reducing employee involvement completely
+D. Ignoring customer needs
+ANSWER: B
+
+132. Vision statements describe:
+A. Current operational procedures
+B. Desired future position of the organization
+C. Daily employee duties
+D. Accounting systems only
+ANSWER: B
+
+133. Mission statements explain:
+A. The organization’s purpose and reason for existence
+B. Employee salary structures
+C. Market share only
+D. Daily work schedules
+ANSWER: A
+
+134. Objectives in strategic management should ideally be:
+A. Vague and flexible
+B. Measurable and achievable
+C. Short-term only
+D. Unrelated to strategy
+ANSWER: B
+
+135. Strategy formulation involves:
+A. Developing strategic plans and objectives
+B. Conducting payroll activities
+C. Supervising daily production only
+D. Monitoring attendance records
+ANSWER: A
+
+136. Strategy implementation mainly focuses on:
+A. Putting strategic plans into action
+B. Preparing tax reports
+C. Hiring temporary staff only
+D. Developing accounting procedures
+ANSWER: A
+
+137. Strategy evaluation is important because it:
+A. Eliminates all uncertainty
+B. Helps monitor and improve strategy effectiveness
+C. Focuses only on past performance
+D. Reduces communication needs
+ANSWER: B
+138. Which of the following is a benefit of strategic management?
+A. Improved organizational adaptability
+B. Guaranteed profits every year
+C. Elimination of competitors
+D. Removal of all business risks
+ANSWER: A
+
+139. The process of comparing a firm’s performance with competitors is called:
+A. Benchmarking
+B. Downsizing
+C. Liquidation
+D. Outsourcing
+ANSWER: A
+
+140. Benchmarking helps organizations:
+A. Identify best practices and improve performance
+B. Eliminate environmental uncertainty
+C. Avoid strategic planning
+D. Reduce customer satisfaction
+ANSWER: A
+
+141. Which strategy focuses on maintaining current operations without major change?
+A. Growth strategy
+B. Stability strategy
+C. Retrenchment strategy
+D. Diversification strategy
+ANSWER: B
+
+142. A company entering foreign markets with existing products is pursuing:
+A. Market development
+B. Liquidation
+C. Retrenchment
+D. Divestiture
+ANSWER: A
+
+143. Acquiring a major supplier is an example of:
+A. Horizontal integration
+B. Backward integration
+C. Market penetration
+D. Diversification
+ANSWER: B
+
+144. Acquiring a retail chain is an example of:
+A. Forward integration
+B. Retrenchment
+C. Stability strategy
+D. Liquidation
+ANSWER: A
+
+145. Which of the following is NOT part of SWOT analysis?
+A. Strengths
+B. Weaknesses
+C. Objectives
+D. Threats
+ANSWER: C
+
+146. A rise in customer demand is considered:
+A. A threat
+B. A weakness
+C. An opportunity
+D. A liability
+ANSWER: C
+
+147. Poor employee morale is classified as:
+A. Strength
+B. Opportunity
+C. Weakness
+D. Threat
+ANSWER: C
+
+148. New government taxes affecting business operations are considered:
+A. Internal strengths
+B. External threats
+C. Internal opportunities
+D. Core competencies
+ANSWER: B
+
+149. Which factor is most closely associated with external assessment?
+A. Organizational culture
+B. Inflation rate
+C. Employee skills
+D. Financial ratios
+ANSWER: B
+
+150. Which of the following is an example of stability strategy?
+A. Maintaining current product lines and market share
+B. Entering unrelated industries
+C. Closing business divisions
+D. Acquiring competitors aggressively
+ANSWER: A
+
+151. Retrenchment strategy is usually adopted when:
+A. The organization performs extremely well
+B. The company experiences declining sales and profits
+C. The firm wants rapid expansion
+D. Customer demand is rising sharply
+ANSWER: B
+
+152. Divestiture is often used to:
+A. Strengthen focus on core businesses
+B. Expand into unrelated industries
+C. Increase product variety only
+D. Improve employee attendance
+ANSWER: A
+
+153. Which strategy involves reducing organizational scope?
+A. Growth strategy
+B. Retrenchment strategy
+C. Market development
+D. Product development
+ANSWER: B
+
+154. Internal assessment evaluates:
+A. Industry competition only
+B. Functional areas within the organization
+C. Government policies exclusively
+D. Customer lifestyles only
+ANSWER: B
+
+155. Marketing capability is assessed during:
+A. Internal assessment
+B. Political analysis
+C. Economic forecasting only
+D. Environmental scanning only
+ANSWER: A
+
+156. Financial ratios are useful in:
+A. Internal analysis of organizational performance
+B. Measuring political stability
+C. Evaluating social trends only
+D. Forecasting population growth
+ANSWER: A
+
+157. Research and development capability is considered:
+A. An external factor
+B. An internal factor
+C. A political factor
+D. A demographic factor
+ANSWER: B
+
+158. Information systems capability is evaluated during:
+A. Internal assessment
+B. External environmental scanning only
+C. Political analysis
+D. Market forecasting only
+ANSWER: A
+
+159. Environmental scanning refers to:
+A. Monitoring internal employee performance only
+B. Collecting information about internal and external factors
+C. Reducing organizational communication
+D. Preparing payroll records
+ANSWER: B
+
+160. Which strategy is most suitable for organizations seeking rapid expansion?
+A. Growth strategy
+B. Stability strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+161. A company increasing advertising to boost existing product sales is using:
+A. Product development
+B. Market penetration
+C. Diversification
+D. Retrenchment
+ANSWER: B
+
+162. Launching a new smartphone model for existing customers is an example of:
+A. Market development
+B. Product development
+C. Divestiture
+D. Liquidation
+ANSWER: B
+
+163. Entering the banking industry by a textile company represents:
+A. Related diversification
+B. Unrelated diversification
+C. Market penetration
+D. Stability strategy
+ANSWER: B
+
+164. Which strategy aims at increasing control over competitors?
+A. Horizontal integration
+B. Stability strategy
+C. Retrenchment
+D. Liquidation
+ANSWER: A
+
+165. The strategic management process is:
+A. Static and unchanging
+B. Continuous and dynamic
+C. Limited to large firms only
+D. Useful only in manufacturing industries
+ANSWER: B
+
+166. Strategic management is important because it:
+A. Helps organizations adapt to environmental changes
+B. Eliminates the need for planning
+C. Guarantees long-term profits
+D. Removes all uncertainty
+ANSWER: A
+
+167. Which of the following best describes a threat?
+A. Strong financial position
+B. Increasing customer demand
+C. Rising competition in the market
+D. Skilled workforce
+ANSWER: C
+168. Which of the following is an opportunity?
+A. Economic recession
+B. Technological advancement creating new markets
+C. High employee turnover
+D. Weak brand image
+ANSWER: B
+
+169. Employee skills and competencies are evaluated under:
+A. External assessment
+B. Internal assessment
+C. Political analysis
+D. Demographic analysis
+ANSWER: B
+
+170. Which of the following is an economic factor?
+A. Inflation rate
+B. Employee satisfaction
+C. Leadership style
+D. Product quality
+ANSWER: A
+
+171. Population growth is considered a:
+A. Social factor
+B. Financial factor
+C. Technological factor
+D. Internal factor
+ANSWER: A
+
+172. Adoption of artificial intelligence in business is an example of:
+A. Political change
+B. Technological factor
+C. Internal weakness
+D. Demographic trend
+ANSWER: B
+
+173. Which matrix focuses on evaluating external factors?
+A. IFE Matrix
+B. EFE Matrix
+C. BCG Matrix
+D. SPACE Matrix
+ANSWER: B
+
+174. Which matrix focuses on internal factors?
+A. EFE Matrix
+B. CPM Matrix
+C. IFE Matrix
+D. SWOT Matrix
+ANSWER: C
+
+175. The strategic management process generally begins with:
+A. Strategy implementation
+B. Environmental scanning
+C. Payroll preparation
+D. Employee appraisal
+ANSWER: B
+
+176. Environmental uncertainty increases the importance of:
+A. Strategic management
+B. Daily supervision only
+C. Clerical work
+D. Inventory counting only
+ANSWER: A
+
+177. A firm’s culture and values are part of:
+A. External assessment
+B. Internal assessment
+C. Political analysis
+D. Economic forecasting
+ANSWER: B
+
+178. Which of the following is an example of external threat?
+A. Strong organizational culture
+B. High inflation rate
+C. Skilled workforce
+D. Advanced technology capability
+ANSWER: B
+
+179. Which type of strategy focuses on survival during crisis?
+A. Retrenchment strategy
+B. Market penetration
+C. Product development
+D. Stability strategy
+ANSWER: A
+
+180. Strategic management encourages:
+A. Proactive decision-making
+B. Reactive behavior only
+C. Short-term thinking exclusively
+D. Ignoring competitors
+ANSWER: A
+
+181. The term “competitive advantage” means:
+A. Temporary increase in profits
+B. Ability to outperform competitors
+C. Reduction in employee turnover only
+D. Elimination of all business risks
+ANSWER: B
+
+182. A strong distribution network is considered:
+A. An internal strength
+B. An external opportunity
+C. A political factor
+D. A demographic factor
+ANSWER: A
+
+183. Rising fuel prices represent:
+A. Internal strength
+B. External threat
+C. Core competency
+D. Strategic objective
+ANSWER: B
+
+184. Which of the following is a major advantage of strategic management?
+A. Better coordination among departments
+B. Elimination of organizational conflict completely
+C. Guaranteed market leadership forever
+D. Reduction of all external risks
+ANSWER: A
+
+185. The concept of “fit” in strategic management means:
+A. Matching internal capabilities with external environment
+B. Improving employee fitness only
+C. Reducing organizational hierarchy
+D. Avoiding strategic planning
+ANSWER: A
+
+186. Which of the following strategies focuses on maintaining status quo?
+A. Stability strategy
+B. Diversification strategy
+C. Retrenchment strategy
+D. Horizontal integration
+ANSWER: A
+
+187. Selling a poorly performing business unit is known as:
+A. Product development
+B. Divestiture
+C. Market penetration
+D. Forward integration
+ANSWER: B
+
+188. Liquidation differs from divestiture because liquidation involves:
+A. Selling all assets and ending operations
+B. Entering new markets
+C. Acquiring competitors
+D. Maintaining current performance
+ANSWER: A
+
+189. Which of the following is a social factor in external assessment?
+A. Consumer lifestyle changes
+B. Interest rates
+C. Tax policies
+D. Production capacity
+ANSWER: A
+
+190. Tax reforms are categorized under:
+A. Political factors
+B. Internal strengths
+C. Social trends
+D. Organizational culture
+ANSWER: A
+
+191. Rising interest rates mainly affect:
+A. Economic environment
+B. Social environment
+C. Organizational culture
+D. Employee motivation only
+ANSWER: A
+
+192. Which strategy is often associated with aggressive expansion?
+A. Growth strategy
+B. Stability strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+193. A firm introducing eco-friendly products due to customer demand is responding to:
+A. Social trends
+B. Internal weaknesses
+C. Retrenchment pressures
+D. Liquidation needs
+ANSWER: A
+
+194. The IFE Matrix helps managers:
+A. Evaluate internal strengths and weaknesses systematically
+B. Predict election results
+C. Measure inflation rates
+D. Analyze population growth only
+ANSWER: A
+
+195. The EFE Matrix helps organizations:
+A. Evaluate external opportunities and threats
+B. Assess employee performance only
+C. Calculate production costs
+D. Conduct payroll management
+ANSWER: A
+
+196. Which strategic level focuses on organization-wide decisions?
+A. Functional level
+B. Operational level
+C. Corporate level
+D. Supervisory level
+ANSWER: C
+
+197. Which strategy involves selling more existing products to current customers?
+A. Product development
+B. Market penetration
+C. Diversification
+D. Retrenchment
+ANSWER: B
+198. Introducing new products to current markets is:
+A. Market development
+B. Product development
+C. Stability strategy
+D. Divestiture
+ANSWER: B
+
+199. Entering completely new industries with new products is:
+A. Market penetration
+B. Diversification
+C. Stability strategy
+D. Benchmarking
+ANSWER: B
+
+200. Which integration strategy gives control over supply sources?
+A. Backward integration
+B. Forward integration
+C. Horizontal integration
+D. Market penetration
+ANSWER: A
+
+201. Which integration strategy gives control over distribution channels?
+A. Horizontal integration
+B. Forward integration
+C. Diversification
+D. Stability strategy
+ANSWER: B
+
+202. Strategic management is relevant to:
+A. Large organizations only
+B. Manufacturing firms only
+C. All types of organizations
+D. Government institutions only
+ANSWER: C
+
+203. Which of the following is NOT a benefit of strategic management?
+A. Improved adaptability
+B. Better coordination
+C. Guaranteed success in every situation
+D. Clear organizational direction
+ANSWER: C
+
+204. Weak organizational culture can be categorized as:
+A. Internal weakness
+B. External opportunity
+C. Political factor
+D. Economic factor
+ANSWER: A
+
+205. Strong customer loyalty is considered:
+A. Internal strength
+B. External threat
+C. Social factor
+D. Economic weakness
+ANSWER: A
+
+206. Which of the following is an external opportunity?
+A. Rising market demand
+B. Poor financial management
+C. Weak employee morale
+D. Outdated technology
+ANSWER: A
+
+207. Which of the following best represents strategic thinking?
+A. Focusing only on present operations
+B. Anticipating future challenges and opportunities
+C. Ignoring competitors’ actions
+D. Avoiding innovation and change
+ANSWER: B
+
+208. A strategy should align with:
+A. Organizational mission and objectives
+B. Employee attendance only
+C. Routine office procedures
+D. Payroll systems only
+ANSWER: A
+
+209. The main focus of external assessment is to:
+A. Identify opportunities and threats
+B. Analyze employee satisfaction
+C. Measure production efficiency only
+D. Evaluate organizational hierarchy
+ANSWER: A
+
+210. Which factor is part of the technological environment?
+A. Automation and digital innovation
+B. Population growth
+C. Interest rates
+D. Employee morale
+ANSWER: A
+
+211. The process of reducing organizational size is known as:
+A. Downsizing
+B. Diversification
+C. Market penetration
+D. Benchmarking
+ANSWER: A
+
+212. Downsizing is commonly associated with:
+A. Retrenchment strategy
+B. Product development
+C. Market development
+D. Stability strategy
+ANSWER: A
+
+213. Which strategic approach emphasizes long-term survival and growth?
+A. Strategic management
+B. Daily supervision
+C. Routine administration
+D. Clerical management
+ANSWER: A
+
+214. Strategic objectives should support:
+A. The organization’s mission and vision
+B. Employee leisure activities only
+C. Government tax policies only
+D. Daily attendance systems
+ANSWER: A
+
+215. Which type of strategy is most suitable when industry growth is slow and competition is intense?
+A. Stability strategy
+B. Retrenchment strategy
+C. Market penetration strategy
+D. Liquidation strategy
+ANSWER: C
+
+216. Which strategy is often used to improve economies of scale?
+A. Horizontal integration
+B. Liquidation
+C. Divestiture
+D. Stability strategy
+ANSWER: A
+
+217. Entering rural markets with existing products is an example of:
+A. Product development
+B. Market development
+C. Retrenchment
+D. Diversification
+ANSWER: B
+
+218. Strategic management requires managers to:
+A. Consider both internal and external environments
+B. Focus only on internal resources
+C. Ignore market conditions
+D. Avoid long-term planning
+ANSWER: A
+
+219. A firm with advanced technology and skilled employees possesses:
+A. Strong internal capabilities
+B. External threats only
+C. Political advantages only
+D. Social weaknesses only
+ANSWER: A
+
+220. Which strategy is suitable for firms with stable environments and satisfactory performance?
+A. Stability strategy
+B. Diversification strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+221. Which external factor directly affects purchasing power?
+A. Inflation rate
+B. Employee skills
+C. Organizational structure
+D. Company culture
+ANSWER: A
+
+222. Which strategic management activity involves reviewing performance and taking corrective actions?
+A. Strategy evaluation
+B. Strategy formulation
+C. Environmental scanning
+D. Product development
+ANSWER: A
+
+223. An organization’s strengths and weaknesses are primarily identified through:
+A. Internal assessment
+B. Political analysis
+C. Demographic forecasting
+D. Environmental regulation
+ANSWER: A
+
+224. The strategic management process helps organizations become:
+A. More proactive than reactive
+B. Completely risk free
+C. Less competitive
+D. Isolated from environmental changes
+ANSWER: A
+
+225. Which of the following best describes a mission statement?
+A. A description of future aspirations only
+B. A statement explaining the organization’s purpose
+C. A detailed marketing budget
+D. A list of employee responsibilities
+ANSWER: B
+
+226. Which of the following best describes a vision statement?
+A. A statement of daily activities
+B. A description of the desired future position
+C. A payroll management system
+D. A short-term operational plan
+ANSWER: B
+
+227. Which of the following is most important for successful strategy implementation?
+A. Effective communication and resource allocation
+B. Ignoring employee feedback
+C. Avoiding organizational change
+D. Reducing managerial involvement
+ANSWER: A
+
+228. The primary aim of market penetration is to:
+A. Increase market share for existing products
+B. Enter unrelated industries
+C. Sell organizational assets
+D. Reduce workforce size
+ANSWER: A
+229. A company producing electric vehicles due to environmental concerns is responding to:
+A. Social and technological changes
+B. Internal weaknesses only
+C. Organizational politics only
+D. Stability pressures
+ANSWER: A
+
+230. Which strategy is least risky among Ansoff’s growth strategies?
+A. Diversification
+B. Market penetration
+C. Product development
+D. Market development
+ANSWER: B
+
+231. Which strategy is most risky among growth strategies?
+A. Market penetration
+B. Stability strategy
+C. Diversification
+D. Product development
+ANSWER: C
+
+232. Internal assessment provides managers with information about:
+A. Organizational resources and capabilities
+B. Government elections only
+C. Population trends only
+D. International relations only
+ANSWER: A
+
+233. External assessment mainly examines:
+A. The organization’s environment
+B. Internal employee skills only
+C. Organizational structure only
+D. Accounting procedures only
+ANSWER: A
+
+234. Which of the following is an example of a technological opportunity?
+A. Development of new digital platforms
+B. Rising employee absenteeism
+C. Weak organizational culture
+D. Declining sales performance
+ANSWER: A
+
+235. Which strategy may involve selling assets to pay debts?
+A. Retrenchment strategy
+B. Product development
+C. Market penetration
+D. Stability strategy
+ANSWER: A
+
+236. A company introducing a loyalty program to increase repeat purchases is pursuing:
+A. Market penetration strategy
+B. Diversification strategy
+C. Liquidation strategy
+D. Divestiture strategy
+ANSWER: A
+
+237. The main objective of backward integration is to:
+A. Gain greater control over suppliers
+B. Improve customer service only
+C. Reduce advertising expenses
+D. Increase workforce diversity
+ANSWER: A
+
+238. Which strategy involves combining with competitors to strengthen market position?
+A. Horizontal integration
+B. Forward integration
+C. Retrenchment
+D. Product development
+ANSWER: A
+
+239. An organization selling the same products in international markets is using:
+A. Market development strategy
+B. Diversification strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+240. High employee turnover would most likely be classified as:
+A. Internal weakness
+B. External opportunity
+C. Political factor
+D. Technological factor
+ANSWER: A
+
+241. Which factor is evaluated in a social environment analysis?
+A. Population demographics
+B. Inventory turnover
+C. Employee salaries
+D. Production efficiency
+ANSWER: A
+
+242. A company acquiring a transportation business to improve product delivery is an example of:
+A. Forward integration
+B. Horizontal integration
+C. Liquidation
+D. Market penetration
+ANSWER: A
+
+243. Strategic management helps organizations:
+A. Respond effectively to environmental changes
+B. Eliminate all business uncertainty
+C. Focus only on short-term performance
+D. Avoid strategic planning
+ANSWER: A
+
+244. A strong research and development department is considered:
+A. An internal strength
+B. An external threat
+C. A political issue
+D. A demographic trend
+ANSWER: A
+
+245. Which type of strategy focuses on preserving current market position?
+A. Stability strategy
+B. Diversification strategy
+C. Retrenchment strategy
+D. Product development strategy
+ANSWER: A
+
+246. The process of identifying and analyzing competitors is part of:
+A. External assessment
+B. Internal assessment
+C. Payroll management
+D. Production scheduling
+ANSWER: A
+
+247. Which of the following best represents a political factor?
+A. Government regulations affecting business operations
+B. Customer buying behavior
+C. Employee motivation levels
+D. Company culture
+ANSWER: A
+
+248. A firm entering the healthcare industry despite being a technology company is pursuing:
+A. Unrelated diversification
+B. Market penetration
+C. Stability strategy
+D. Retrenchment strategy
+ANSWER: A
+
+249. Which strategic management activity focuses on choosing among alternative strategies?
+A. Strategy formulation
+B. Strategy implementation
+C. Strategy evaluation
+D. Benchmarking
+ANSWER: A
+
+250. Customer satisfaction surveys are useful for:
+A. Internal assessment
+B. Political forecasting
+C. Environmental regulation
+D. Economic analysis only
+ANSWER: A
+
+251. Which strategy involves introducing modified or improved products to current customers?
+A. Product development
+B. Market penetration
+C. Liquidation
+D. Divestiture
+ANSWER: A
+
+252. A company maintaining current operations during economic uncertainty is following:
+A. Stability strategy
+B. Growth strategy
+C. Diversification strategy
+D. Horizontal integration
+ANSWER: A
+
+253. Which of the following is a major purpose of environmental scanning?
+A. Identifying opportunities and threats
+B. Measuring employee attendance
+C. Calculating production costs only
+D. Supervising operational activities
+ANSWER: A
+
+254. The EFE Matrix mainly helps organizations:
+A. Evaluate how effectively they respond to external factors
+B. Measure employee productivity
+C. Calculate payroll expenses
+D. Design marketing campaigns
+ANSWER: A
+
+255. Which strategy is commonly used when organizations face financial crisis?
+A. Retrenchment strategy
+B. Product development
+C. Market development
+D. Diversification strategy
+ANSWER: A
+
+256. A company increasing sales through aggressive promotion and discounts is practicing:
+A. Market penetration
+B. Liquidation
+C. Stability strategy
+D. Divestiture
+ANSWER: A
+
+257. The ability of a company to adapt quickly to environmental changes reflects:
+A. Strategic flexibility
+B. Operational rigidity
+C. Financial instability
+D. Market saturation
+ANSWER: A
+
+258. A company acquiring its raw material supplier is an example of:
+A. Backward integration
+B. Forward integration
+C. Horizontal integration
+D. Market development
+ANSWER: A
+259. Which of the following best defines strategic flexibility?
+A. The ability to respond and adapt to environmental changes effectively
+B. Reducing employee responsibilities permanently
+C. Eliminating competition from the industry
+D. Focusing only on short-term operational goals
+ANSWER: A
+
+260. A company introducing new flavors of an existing beverage brand is pursuing:
+A. Product development strategy
+B. Market penetration strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+261. Which strategy focuses on increasing sales of current products to current customers?
+A. Diversification
+B. Market penetration
+C. Product development
+D. Divestiture
+ANSWER: B
+
+262. An organization reducing unnecessary departments to improve efficiency is implementing:
+A. Retrenchment strategy
+B. Growth strategy
+C. Market development strategy
+D. Horizontal integration
+ANSWER: A
+
+263. Which factor is most likely considered an external opportunity?
+A. Emerging international markets
+B. Weak employee morale
+C. Poor financial management
+D. Outdated machinery
+ANSWER: A
+
+264. A strong organizational reputation is classified as:
+A. Internal strength
+B. External threat
+C. Political factor
+D. Economic weakness
+ANSWER: A
+
+265. Which of the following is an example of market penetration?
+A. Increasing advertising to boost current product sales
+B. Launching a completely unrelated product
+C. Selling a division of the company
+D. Entering a new industry
+ANSWER: A
+
+266. An organization opening branches in new cities with existing services is using:
+A. Market development strategy
+B. Retrenchment strategy
+C. Liquidation strategy
+D. Stability strategy
+ANSWER: A
+
+267. Which strategy is most appropriate for a company experiencing declining market share?
+A. Retrenchment strategy
+B. Market penetration strategy
+C. Stability strategy
+D. Liquidation strategy
+ANSWER: B
+
+268. The main purpose of internal assessment is to identify:
+A. Organizational strengths and weaknesses
+B. Political and legal changes
+C. Social and demographic trends
+D. Technological developments only
+ANSWER: A
+
+269. Which of the following is part of the economic environment?
+A. Interest rates
+B. Organizational culture
+C. Employee skills
+D. Production scheduling
+ANSWER: A
+
+270. The process of evaluating external environmental factors is known as:
+A. External assessment
+B. Internal assessment
+C. Benchmarking
+D. Downsizing
+ANSWER: A
+
+271. A company acquiring a competing business to increase market share is practicing:
+A. Horizontal integration
+B. Forward integration
+C. Backward integration
+D. Divestiture
+ANSWER: A
+
+272. Which strategy involves maintaining the current level of operations?
+A. Stability strategy
+B. Diversification strategy
+C. Product development strategy
+D. Retrenchment strategy
+ANSWER: A
+
+273. The SWOT framework is used to:
+A. Analyze internal and external factors affecting the organization
+B. Measure employee productivity only
+C. Calculate financial ratios
+D. Forecast sales revenue only
+ANSWER: A
+
+274. A company entering online markets due to technological advancement is responding to:
+A. Technological opportunities
+B. Internal weaknesses
+C. Political threats
+D. Social conflicts
+ANSWER: A
+
+275. The ability to create value that competitors cannot easily imitate is called:
+A. Competitive advantage
+B. Downsizing
+C. Benchmarking
+D. Market saturation
+ANSWER: A
+
+276. Which type of strategy involves reducing organizational activities to improve performance?
+A. Retrenchment strategy
+B. Growth strategy
+C. Product development strategy
+D. Diversification strategy
+ANSWER: A
+
+277. Which environmental factor includes customer values and lifestyles?
+A. Social factor
+B. Political factor
+C. Technological factor
+D. Financial factor
+ANSWER: A
+
+278. A company selling one of its business units to focus on core operations is using:
+A. Divestiture strategy
+B. Market development strategy
+C. Product development strategy
+D. Stability strategy
+ANSWER: A
+
+279. Which strategic management stage involves allocating resources?
+A. Strategy implementation
+B. Environmental scanning
+C. Strategy formulation
+D. External assessment
+ANSWER: A
+
+280. An increase in inflation is considered:
+A. An economic factor
+B. A social factor
+C. An internal strength
+D. A technological opportunity
+ANSWER: A
+
+281. Which strategy is generally considered least risky?
+A. Market penetration
+B. Diversification
+C. Liquidation
+D. Unrelated diversification
+ANSWER: A
+
+282. A company introducing existing products into foreign markets is pursuing:
+A. Market development strategy
+B. Product development strategy
+C. Stability strategy
+D. Retrenchment strategy
+ANSWER: A
+
+283. The IFE Matrix is mainly used to:
+A. Evaluate internal strengths and weaknesses
+B. Analyze external opportunities and threats
+C. Forecast political changes
+D. Calculate market demand
+ANSWER: A
+
+284. A decline in customer demand is an example of:
+A. External threat
+B. Internal strength
+C. Technological opportunity
+D. Core competency
+ANSWER: A
+
+285. Which strategy is appropriate when an organization wants to preserve resources during uncertainty?
+A. Stability strategy
+B. Diversification strategy
+C. Horizontal integration
+D. Product development strategy
+ANSWER: A
+
+286. Which factor would most likely be classified as a technological factor?
+A. Automation in production systems
+B. Employee absenteeism
+C. Organizational hierarchy
+D. Consumer income levels
+ANSWER: A
+
+287. Strategic management primarily encourages organizations to:
+A. Be proactive rather than reactive
+B. Avoid long-term planning
+C. Focus only on internal operations
+D. Ignore market competition
+ANSWER: A
+
+288. A company reducing costs by outsourcing non-core activities is attempting to:
+A. Improve efficiency and competitiveness
+B. Eliminate external threats completely
+C. Avoid strategic planning
+D. Maintain organizational rigidity
+ANSWER: A
+289. A company launching a new product line while maintaining existing products in the same market is using:
+A. Product development strategy
+B. Market penetration strategy
+C. Retrenchment strategy
+D. Divestiture strategy
+ANSWER: A
+
+290. Which of the following best describes environmental scanning?
+A. Continuous monitoring of internal and external factors affecting an organization
+B. Preparing employee payroll reports only
+C. Supervising daily operational tasks
+D. Managing customer complaints only
+ANSWER: A
+
+291. A firm increasing its advertising budget to gain more market share for current products is pursuing:
+A. Market penetration strategy
+B. Diversification strategy
+C. Liquidation strategy
+D. Backward integration
+ANSWER: A
+
+292. Which strategy is most appropriate for a company operating in a stable and mature industry?
+A. Stability strategy
+B. Diversification strategy
+C. Liquidation strategy
+D. Retrenchment strategy
+ANSWER: A
+
+293. The main purpose of SWOT analysis is to:
+A. Identify internal strengths and weaknesses and external opportunities and threats
+B. Calculate production efficiency
+C. Measure employee attendance
+D. Forecast government policies
+ANSWER: A
+
+294. A company entering a completely new industry unrelated to its current business is following:
+A. Unrelated diversification
+B. Market penetration
+C. Product development
+D. Stability strategy
+ANSWER: A
+
+295. Which of the following best represents a core competency?
+A. A unique capability that gives a firm competitive advantage
+B. A temporary marketing campaign
+C. A government regulation
+D. A competitor’s strategy
+ANSWER: A
+
+296. Which of the following is a key feature of strategic management?
+A. Long-term orientation and integration of decisions
+B. Focus on daily operational tasks only
+C. Avoidance of environmental analysis
+D. Limiting decision-making to lower management
+ANSWER: A
+
+297. A firm selling its underperforming division to improve overall profitability is using:
+A. Divestiture strategy
+B. Market development strategy
+C. Horizontal integration
+D. Product development strategy
+ANSWER: A
+
+298. Which of the following is an example of backward integration?
+A. A car manufacturer acquiring a tire-producing company
+B. A company opening retail outlets
+C. A firm entering a new country
+D. A company increasing advertising
+ANSWER: A
+
+299. The EFE Matrix is primarily used for evaluating:
+A. External factors like opportunities and threats
+B. Internal strengths and weaknesses
+C. Employee performance
+D. Financial auditing only
+ANSWER: A
+
+300. Which of the following is NOT part of internal assessment?
+A. Political environment
+B. Financial resources
+C. Human resources
+D. Organizational culture
+ANSWER: A
+
+301. A company maintaining its current product-market position without major changes is following:
+A. Stability strategy
+B. Growth strategy
+C. Retrenchment strategy
+D. Diversification strategy
+ANSWER: A
+
+302. Which of the following is an example of a social factor in external environment?
+A. Changing consumer preferences
+B. Interest rate fluctuations
+C. Tax policy changes
+D. Technological innovation
+ANSWER: A
+
+303. A firm merging with its competitor to increase market share is pursuing:
+A. Horizontal integration
+B. Backward integration
+C. Market penetration
+D. Product development
+ANSWER: A
+
+304. Which of the following is a major benefit of strategic management?
+A. Better coordination and alignment of organizational activities
+B. Elimination of all competition
+C. Guaranteed profits
+D. Removal of environmental uncertainty
+ANSWER: A
+
+305. A company expanding into foreign markets with existing products is using:
+A. Market development strategy
+B. Product development strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+306. Which strategy is most appropriate when a company is financially stable but wants no major changes?
+A. Stability strategy
+B. Diversification strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+307. High inflation rates in the economy are classified as:
+A. Economic factor
+B. Social factor
+C. Internal strength
+D. Technological factor
+ANSWER: A
+
+308. Which of the following best describes strategy formulation?
+A. The process of creating plans to achieve organizational goals
+B. The execution of daily operations
+C. Employee performance evaluation
+D. Financial auditing process
+ANSWER: A
+
+309. A company focusing on improving existing products for current customers is using:
+A. Product development strategy
+B. Market penetration strategy
+C. Diversification strategy
+D. Retrenchment strategy
+ANSWER: A
+
+310. Which of the following best defines competitive advantage?
+A. Ability of a firm to perform better than competitors
+B. Temporary increase in sales
+C. Government support policy
+D. Employee satisfaction level
+ANSWER: A
+
+311. Which of the following is an example of external threat?
+A. Increasing competition in the market
+B. Strong brand reputation
+C. Skilled workforce
+D. Advanced technology capability
+ANSWER: A
+
+312. A firm reducing costs by eliminating inefficient processes is pursuing:
+A. Retrenchment strategy
+B. Market penetration strategy
+C. Product development strategy
+D. Diversification strategy
+ANSWER: A
+
+313. Which of the following is a key component of strategic management?
+A. Strategy evaluation
+B. Routine clerical work
+C. Payroll processing
+D. Inventory counting
+ANSWER: A
+
+314. A company focusing only on maintaining current sales levels is following:
+A. Stability strategy
+B. Growth strategy
+C. Diversification strategy
+D. Retrenchment strategy
+ANSWER: A
+
+315. Which of the following is part of technological environment?
+A. Automation and digital innovation
+B. Employee satisfaction
+C. Market share
+D. Organizational hierarchy
+ANSWER: A
+
+316. A firm analyzing its competitors’ strengths and weaknesses is conducting:
+A. Competitive analysis
+B. Internal auditing
+C. Financial reporting
+D. Employee training
+ANSWER: A
+
+317. Which strategy involves reducing the scale of operations to survive?
+A. Retrenchment strategy
+B. Growth strategy
+C. Stability strategy
+D. Market penetration strategy
+ANSWER: A
+318. A company introducing a slightly modified version of an existing product to attract current customers is following:
+A. Product development strategy
+B. Market penetration strategy
+C. Retrenchment strategy
+D. Liquidation strategy
+ANSWER: A
+
+319. Which of the following best describes strategy as a “Plan” according to Mintzberg’s 5Ps?
+A. A pattern of past behavior
+B. A deliberate course of action to achieve goals
+C. A competitive position in the market
+D. An organizational culture system
+ANSWER: B
+
+320. Strategy as a “Pattern” refers to:
+A. A formal written plan only
+B. Consistent behavior observed over time
+C. A temporary marketing tactic
+D. A financial budgeting method
+ANSWER: B
+
+321. Strategy as a “Ploy” means:
+A. A long-term organizational vision
+B. A specific maneuver to outwit competitors
+C. A routine operational activity
+D. A production scheduling system
+ANSWER: B
+
+322. Which of the following best describes strategy as a “Position”?
+A. The internal culture of an organization
+B. The way a firm competes in its environment
+C. Employee training programs
+D. Financial reporting structure
+ANSWER: B
+
+323. Strategy as a “Perspective” focuses on:
+A. Market share expansion only
+B. Organizational mindset and shared values
+C. Cost reduction techniques
+D. Production efficiency systems
+ANSWER: B
+
+324. Which of the following is the correct sequence of strategic management process?
+A. Strategy evaluation → formulation → implementation
+B. Environmental scanning → strategy formulation → implementation → evaluation
+C. Implementation → scanning → formulation → evaluation
+D. Formulation → evaluation → scanning → implementation
+ANSWER: B
+
+325. Which level of strategy deals with overall organizational direction?
+A. Functional strategy
+B. Business-level strategy
+C. Corporate-level strategy
+D. Operational strategy
+ANSWER: C
+
+326. Business-level strategy mainly focuses on:
+A. How to compete successfully in a particular industry
+B. Managing payroll systems
+C. Government policy compliance only
+D. Employee scheduling
+ANSWER: A
+
+327. Functional strategies are concerned with:
+A. Overall corporate expansion
+B. Activities within specific departments
+C. Mergers and acquisitions only
+D. International trade laws
+ANSWER: B
+
+328. Which of the following is a key purpose of strategic management?
+A. Short-term profit maximization only
+B. Long-term survival and competitiveness
+C. Eliminating all business risks
+D. Avoiding environmental changes
+ANSWER: B
+
+329. A firm that continues its current operations without major changes is using:
+A. Growth strategy
+B. Stability strategy
+C. Retrenchment strategy
+D. Diversification strategy
+ANSWER: B
+
+330. Which of the following is an example of retrenchment strategy?
+A. Expanding into new markets
+B. Increasing product variety
+C. Cost-cutting and downsizing operations
+D. Entering unrelated industries
+ANSWER: C
+
+331. A company selling its manufacturing plant and exiting that business is using:
+A. Divestiture strategy
+B. Product development strategy
+C. Market penetration strategy
+D. Forward integration
+ANSWER: A
+
+332. Liquidation strategy involves:
+A. Expanding product lines
+B. Selling all assets and closing the business
+C. Increasing market share
+D. Entering new markets
+ANSWER: B
+
+333. Which of the following is NOT a growth strategy?
+A. Market penetration
+B. Market development
+C. Product development
+D. Liquidation
+ANSWER: D
+
+334. Which strategy involves entering new markets with existing products?
+A. Product development
+B. Market development
+C. Retrenchment
+D. Stability strategy
+ANSWER: B
+
+335. Which strategy involves acquiring competitors?
+A. Horizontal integration
+B. Backward integration
+C. Forward integration
+D. Diversification
+ANSWER: A
+
+336. Backward integration means:
+A. Controlling suppliers
+B. Controlling distributors
+C. Entering unrelated industries
+D. Reducing production capacity
+ANSWER: A
+
+337. Forward integration refers to:
+A. Acquiring competitors
+B. Gaining control over distribution channels
+C. Entering raw material supply
+D. Downsizing operations
+ANSWER: B
+
+338. Which of the following is an example of internal strength?
+A. Skilled workforce
+B. High inflation
+C. Political instability
+D. New regulations
+ANSWER: A
+
+339. Which of the following is an internal weakness?
+A. Strong brand image
+B. Poor financial position
+C. Market growth
+D. Technological advancement
+ANSWER: B
+
+340. Which tool is used for internal assessment?
+A. EFE Matrix
+B. IFE Matrix
+C. PEST Analysis
+D. Porter’s Five Forces
+ANSWER: B
+
+341. Which tool is used for external assessment?
+A. IFE Matrix
+B. EFE Matrix
+C. Financial ratio analysis
+D. Employee appraisal
+ANSWER: B
+
+342. SWOT analysis includes:
+A. Strengths, Weaknesses, Opportunities, Threats
+B. Strategy, Work, Operations, Tactics
+C. Sales, Wages, Output, Training
+D. Systems, Workforce, Organization, Tools
+ANSWER: A
+
+343. Which of the following is an external opportunity?
+A. Weak management
+B. Technological advancement
+C. Poor product quality
+D. High employee turnover
+ANSWER: B
+
+344. Which of the following is an external threat?
+A. Strong R&D capability
+B. Skilled employees
+C. Rising competition
+D. Efficient operations
+ANSWER: C
+
+345. Which factor is part of PEST analysis?
+A. Psychological factors
+B. Political factors
+C. Production factors
+D. Profit factors
+ANSWER: B
+
+346. Strategic management is important because it helps organizations:
+A. Ignore competitors
+B. Achieve long-term goals effectively
+C. Focus only on daily tasks
+D. Avoid planning
+ANSWER: B
+
+347. Competitive advantage means:
+A. Temporary increase in sales
+B. Ability to outperform competitors consistently
+C. Equal performance with competitors
+D. Government support only
+ANSWER: B
+
+348. Core competencies are:
+A. Basic administrative tasks
+B. Unique capabilities that create value
+C. Financial liabilities
+D. Market risks
+ANSWER: B
+
+349. Which of the following is NOT a benefit of strategic management?
+A. Better decision-making
+B. Improved coordination
+C. Guaranteed success in all situations
+D. Efficient resource allocation
+ANSWER: C
+`;
+    
+
+    // Helper: ensure all questions have A,B,C,D,E options (pad if missing)
+    function parseAndPadOptions(rawText) {
+        const lines = rawText.split(/\r?\n/);
+        const questions = [];
+        let i = 0;
+        while (i < lines.length) {
+            let line = lines[i].trim();
+            const qMatch = line.match(/^(\d+)\.\s+(.*)/);
+            if (qMatch) {
+                let qNum = parseInt(qMatch[1]);
+                let qText = qMatch[2];
+                i++;
+                while (i < lines.length && !lines[i].trim().match(/^[A-E][.)]\s*/) && !lines[i].trim().match(/^ANSWER:/i)) {
+                    if (lines[i].trim()) qText += " " + lines[i].trim();
+                    i++;
+                }
+                const options = [];
+                let answerLetter = null;
+                while (i < lines.length && !lines[i].trim().match(/^ANSWER:/i)) {
+                    let optLine = lines[i].trim();
+                    const optMatch = optLine.match(/^([A-E])[.)]\s*(.*)/);
+                    if (optMatch) options.push({ letter: optMatch[1], text: optMatch[2] });
+                    i++;
+                }
+                if (i < lines.length && lines[i].trim().startsWith("ANSWER:")) {
+                    const ansMatch = lines[i].match(/ANSWER:\s*([A-E])/i);
+                    if (ansMatch) answerLetter = ansMatch[1];
+                    i++;
+                }
+                // Pad options to always have A..D
+                const letters = ["A","B","C","D","E"];
+                const finalOptions = [];
+                for (let l of letters) {
+                    const existing = options.find(opt => opt.letter === l);
+                    if (existing) finalOptions.push(existing);
+                    else finalOptions.push({ letter: l, text: "——— (not originally provided) ———" });
+                }
+                if (answerLetter && finalOptions.length >= 4) {
+                    questions.push({ id: qNum, text: qText, options: finalOptions, correctLetter: answerLetter });
+                }
+            } else { i++; }
+        }
+        return questions;
+    }
+
+    let allQuestions = parseAndPadOptions(FULL_RAW_TEXT);
+    // Ensure we have at least 390+ questions (the raw continues)
+    console.log("Loaded questions:", allQuestions.length);
+    
+    // Timer & UI
+    const STAGE_SIZE = 50;
+    const TOTAL_STAGES = Math.ceil(allQuestions.length / STAGE_SIZE);
+    let currentStage = 0;
+    let currentLocalIndex = 0;
+    let userAnswers = new Array(allQuestions.length).fill(null);
+    let answerCorrectness = new Array(allQuestions.length).fill(false);
+    let timerInterval = null;
+    let timeLeft = 30; // seconds per question
+    let isAnswered = false;
+
+    function getGlobalIndex() { return currentStage * STAGE_SIZE + currentLocalIndex; }
+
+    function stopTimer() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function startTimer() {
+        stopTimer();
+        if (isAnswered) return;
+        timeLeft = 30;
+        document.getElementById("timerDisplay").innerHTML = `⏱️ ${timeLeft}s`;
+        timerInterval = setInterval(() => {
+            if (isAnswered) return;
+            if (timeLeft <= 1) {
+                // time's up: auto-mark as wrong if not answered
+                const globalIdx = getGlobalIndex();
+                if (userAnswers[globalIdx] === null && !isAnswered) {
+                    const q = allQuestions[globalIdx];
+                    // mark as wrong with no answer
+                    userAnswers[globalIdx] = null; // no selection
+                    answerCorrectness[globalIdx] = false;
+                    isAnswered = true;
+                    const fbDiv = document.getElementById("fbMsg");
+                    if (fbDiv) fbDiv.innerHTML = `⏰ Time's up! Correct answer: ${q.correctLetter}.`;
+                    fbDiv.className = "feedback wrong";
+                    updateStatsAndNav();
+                    renderSidebarNav();
+                    stopTimer();
+                }
+            } else {
+                timeLeft--;
+                document.getElementById("timerDisplay").innerHTML = `⏱️ ${timeLeft}s`;
+                if (timeLeft <= 5) document.getElementById("timerDisplay").style.background = "#dc2626";
+                else document.getElementById("timerDisplay").style.background = "#f97316";
+            }
+        }, 1000);
+    }
+
+    function resetTimerForNewQuestion() {
+        stopTimer();
+        isAnswered = false;
+        const globalIdx = getGlobalIndex();
+        if (userAnswers[globalIdx] !== null) {
+            isAnswered = true; // already answered, no timer
+        } else {
+            startTimer();
+        }
+    }
+
+    function selectOption(selectedLetter) {
+        if (isAnswered) return;
+        const globalIdx = getGlobalIndex();
+        const q = allQuestions[globalIdx];
+        userAnswers[globalIdx] = selectedLetter;
+        const isCorrect = (selectedLetter === q.correctLetter);
+        answerCorrectness[globalIdx] = isCorrect;
+        isAnswered = true;
+        stopTimer();
+        const fbDiv = document.getElementById("fbMsg");
+        if (isCorrect) {
+            fbDiv.innerHTML = `✅ Correct! Great job.`;
+            fbDiv.className = "feedback correct";
+        } else {
+            fbDiv.innerHTML = `❌ Wrong. Correct answer: ${q.correctLetter}. ${q.options.find(o=>o.letter===q.correctLetter)?.text || ''}`;
+            fbDiv.className = "feedback wrong";
+        }
+        updateStatsAndNav();
+        renderSidebarNav();
+    }
+
+    function renderCurrentQuestion() {
+        const globalIdx = getGlobalIndex();
+        if (globalIdx >= allQuestions.length) return;
+        const q = allQuestions[globalIdx];
+        const container = document.getElementById("questionContainer");
+        container.innerHTML = `
+            <div class="q-card">
+                <div class="q-text">${escapeHtml(q.text)}</div>
+                <div class="options" id="optionsList"></div>
+                <div class="feedback" id="fbMsg"></div>
+                <div class="nav-buttons">
+                    <button class="nav-action secondary" id="prevBtnMain">◀ Previous</button>
+                    <button class="nav-action" id="nextBtnMain">Next ▶</button>
+                </div>
+            </div>
+        `;
+        const optsDiv = document.getElementById("optionsList");
+        q.options.forEach(opt => {
+            const optDiv = document.createElement("div");
+            optDiv.className = "opt";
+            const letterSpan = document.createElement("span");
+            letterSpan.className = "opt-letter";
+            letterSpan.innerText = opt.letter + ".";
+            const textSpan = document.createElement("span");
+            textSpan.className = "opt-text";
+            textSpan.innerText = opt.text;
+            optDiv.appendChild(letterSpan);
+            optDiv.appendChild(textSpan);
+            optDiv.addEventListener("click", () => {
+                if (!isAnswered && userAnswers[globalIdx] === null) selectOption(opt.letter);
+            });
+            if (userAnswers[globalIdx] === opt.letter) {
+                optDiv.style.background = "#fff0e0";
+                optDiv.style.borderColor = "#f97316";
+            }
+            optsDiv.appendChild(optDiv);
+        });
+        const fbDiv = document.getElementById("fbMsg");
+        if (userAnswers[globalIdx]) {
+            const isCorr = answerCorrectness[globalIdx];
+            fbDiv.innerHTML = isCorr ? "✅ Previously correct." : `❌ Previously answered. Correct: ${q.correctLetter}.`;
+            fbDiv.className = isCorr ? "feedback correct" : "feedback wrong";
+            isAnswered = true;
+            stopTimer();
+        } else {
+            fbDiv.innerHTML = "💡 Click on any answer option to select.";
+            fbDiv.className = "feedback";
+            isAnswered = false;
+            startTimer();
+        }
+        document.getElementById("prevBtnMain").onclick = () => navigate(-1);
+        document.getElementById("nextBtnMain").onclick = () => navigate(1);
+        updateStatsAndNav();
+        renderSidebarNav();
+        highlightCurrentInSidebar();
+        document.getElementById("timerDisplay").style.background = "#f97316";
+    }
+
+    function navigate(delta) {
+        let newLocal = currentLocalIndex + delta;
+        let newStage = currentStage;
+        if (newLocal < 0) {
+            if (currentStage > 0) { newStage = currentStage - 1; newLocal = STAGE_SIZE - 1; }
+            else return;
+        } else if (newLocal >= STAGE_SIZE) {
+            if (currentStage + 1 < TOTAL_STAGES) { newStage = currentStage + 1; newLocal = 0; }
+            else return;
+        }
+        currentStage = newStage;
+        currentLocalIndex = newLocal;
+        renderCurrentQuestion();
+        renderSidebarNav();
+        highlightCurrentInSidebar();
+        document.getElementById("sidebarStageNum").innerText = currentStage + 1;
+        document.querySelectorAll(".stage-btn-side").forEach((btn, idx) => {
+            if (idx === currentStage) btn.classList.add("active-stage");
+            else btn.classList.remove("active-stage");
+        });
+    }
+
+    function renderSidebarNav() {
+        const start = currentStage * STAGE_SIZE;
+        const end = Math.min(start + STAGE_SIZE, allQuestions.length);
+        const navDiv = document.getElementById("questionNavList");
+        let gridHtml = `<div class="nav-grid">`;
+        for (let i = start; i < end; i++) {
+            const gIdx = i;
+            let statusClass = "";
+            if (userAnswers[gIdx]) statusClass = answerCorrectness[gIdx] ? "answered-correct" : "answered-wrong";
+            const isCurr = (gIdx === getGlobalIndex());
+            const currClass = isCurr ? "current" : "";
+            gridHtml += `<div class="nav-question ${statusClass} ${currClass}" data-gidx="${gIdx}">${gIdx+1}</div>`;
+        }
+        gridHtml += `</div>`;
+        navDiv.innerHTML = gridHtml;
+        document.querySelectorAll(".nav-question").forEach(el => {
+            el.addEventListener("click", () => {
+                const gIdx = parseInt(el.getAttribute("data-gidx"));
+                currentStage = Math.floor(gIdx / STAGE_SIZE);
+                currentLocalIndex = gIdx % STAGE_SIZE;
+                renderCurrentQuestion();
+                renderSidebarNav();
+                highlightCurrentInSidebar();
+                document.getElementById("sidebarStageNum").innerText = currentStage + 1;
+                document.querySelectorAll(".stage-btn-side").forEach((btn, idx) => {
+                    if (idx === currentStage) btn.classList.add("active-stage");
+                    else btn.classList.remove("active-stage");
+                });
+            });
+        });
+    }
+
+    function highlightCurrentInSidebar() {
+        document.querySelectorAll(".nav-question").forEach(el => {
+            el.classList.remove("current");
+            const gIdx = parseInt(el.getAttribute("data-gidx"));
+            if (gIdx === getGlobalIndex()) el.classList.add("current");
+        });
+    }
+
+    function updateStatsAndNav() {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        document.getElementById("globalAnswered").innerText = answeredCount;
+        document.getElementById("globalTotal").innerText = allQuestions.length;
+    }
+
+    function buildStageSelector() {
+        const stageDiv = document.getElementById("stageSelector");
+        stageDiv.innerHTML = "";
+        for (let s = 0; s < TOTAL_STAGES; s++) {
+            const btn = document.createElement("button");
+            btn.innerText = `Stage ${s+1}`;
+            btn.classList.add("stage-btn-side");
+            if (s === currentStage) btn.classList.add("active-stage");
+            btn.addEventListener("click", () => {
+                currentStage = s;
+                currentLocalIndex = 0;
+                renderCurrentQuestion();
+                renderSidebarNav();
+                document.getElementById("sidebarStageNum").innerText = currentStage + 1;
+                document.querySelectorAll(".stage-btn-side").forEach((b, idx) => {
+                    if (idx === currentStage) b.classList.add("active-stage");
+                    else b.classList.remove("active-stage");
+                });
+            });
+            stageDiv.appendChild(btn);
+        }
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    document.getElementById("totalStagesSpan").innerText = TOTAL_STAGES;
+    document.getElementById("globalTotal").innerText = allQuestions.length;
+    buildStageSelector();
+    renderSidebarNav();
+    renderCurrentQuestion();
+    updateStatsAndNav();
+</script>
+</body>
+</html>
